@@ -1,0 +1,282 @@
+import jsPDF from 'jspdf';
+import { resumeData } from '../data';
+
+export const downloadResume = () => {
+  const doc = new jsPDF('p', 'mm', 'a4');
+  let yPos = 0;
+  const pageHeight = 297;
+  const bottomMargin = 20;
+
+  const checkPageBreak = (neededHeight: number) => {
+    if (yPos + neededHeight > pageHeight - bottomMargin) {
+      doc.addPage();
+      yPos = 20;
+    }
+  };
+
+  // --- Page 1 Header ---
+  doc.setFillColor(190, 190, 190); // Smooth professional gray
+  doc.rect(0, 0, 210, 50, 'F');
+  
+  doc.setTextColor(0, 0, 0);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(26);
+  doc.text('Ankith Hegde', 15, 22);
+  
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Address:', 15, 32);
+  doc.text('Telephone:', 15, 37);
+  doc.text('E-Mail:', 15, 42);
+  doc.text('Geburtsdaten:', 15, 47);
+  
+  doc.setFont('helvetica', 'normal');
+  doc.text('Bienweg 12, Nürenberg 90425', 45, 32);
+  doc.text('+4917679854402', 45, 37);
+  doc.text('Hegde.thi@gmail.com', 45, 42);
+  doc.text('29.03.1992', 45, 47);
+  
+  yPos = 60;
+
+  const addSectionTitle = (title: string) => {
+    checkPageBreak(15);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.text(title, 15, yPos);
+    yPos += 2;
+    doc.setLineWidth(0.4);
+    doc.line(15, yPos, 195, yPos);
+    yPos += 6;
+  };
+
+  const addBullet = (text: string, xOffset: number = 50) => {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    const textWidth = 195 - (xOffset + 4);
+    const lines = doc.splitTextToSize(text, textWidth);
+    checkPageBreak(lines.length * 4.5 + 2);
+    doc.text('•', xOffset, yPos);
+    doc.text(lines, xOffset + 4, yPos);
+    yPos += lines.length * 4.5 + 1.5;
+  };
+
+  // Short overview
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.text('Short overview', 15, yPos);
+  yPos += 5;
+  
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  const summaryLines = doc.splitTextToSize(
+    'Global Quality & Supplier Development Expert | 11+ Years Driving Excellence, ISO 9001 Compliance & Continuous Improvement with Proven Skills in Root Cause Analysis (8D, FMEA) and Process Optimization Across Energy, Automotive & Manufacturing', 
+    180
+  );
+  doc.text(summaryLines, 15, yPos);
+  yPos += (summaryLines.length * 4.5) + 6;
+  
+  // Education and Certification
+  addSectionTitle('Education and Certification');
+  
+  // Certifications
+  doc.setFont('helvetica', 'normal');
+  doc.text('Certifications:', 15, yPos);
+  doc.setFont('helvetica', 'bold');
+  const certs = [
+    "Six Sigma Green Belt",
+    "ISO 9001 Lead Auditor - Quality Certification",
+    "EHS audit certification",
+    "Sustained problem solving with the 8D method-Advanced"
+  ];
+  certs.forEach(cert => {
+    doc.text(cert, 50, yPos);
+    yPos += 4.5;
+  });
+  yPos += 4;
+  
+  // Education 1
+  checkPageBreak(25);
+  doc.setFont('helvetica', 'normal');
+  doc.text('03/2014 bis 08/2017', 15, yPos);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Technische Hochschule Ingolstadt, Germany', 50, yPos);
+  yPos += 4.5;
+  doc.text('Masters in Automobile Production Engineering', 50, yPos);
+  yPos += 4.5;
+  doc.setFont('helvetica', 'normal');
+  doc.text('Focus:', 50, yPos);
+  doc.text('Project management and Leadership', 70, yPos);
+  yPos += 4.5;
+  doc.text('Production Management and Optimization', 70, yPos);
+  yPos += 4.5;
+  doc.text('Procurement, Cost and Innovation Management', 70, yPos);
+  yPos += 4.5;
+  doc.text('Engineering process in automotive industry with FMEA', 70, yPos);
+  yPos += 6;
+  
+  // Education 2
+  checkPageBreak(15);
+  doc.text('09/2009 bis 07/2013.', 15, yPos);
+  doc.setFont('helvetica', 'bold');
+  doc.text('VTU (Visvesvaraya Technological University), Indien', 50, yPos);
+  yPos += 4.5;
+  doc.text('Bachelor of Engineering in Maschinenbau', 50, yPos);
+  yPos += 8;
+  
+  // Practical work experience
+  addSectionTitle('Practical work experience');
+  
+  // Siemens Energy
+  checkPageBreak(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text('08/2024 to Present', 15, yPos);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Supplier Quality Manager at Siemens Energy, Nuremberg', 50, yPos);
+  yPos += 5;
+  
+  const siemensBullets = [
+    "Ensure suppliers meet quality requirements, support cost recovery processes, and contribute to vendor performance monitoring and improvement.",
+    "Harmonize processes, maintain ISO 9001 certification, perform internal audits, and implement corrective actions to reduce non-quality costs and improve efficiency.",
+    "Team-oriented and cross-functional collaboration with the departments of Procurement, project Management, Engineering, and quality management.",
+    "Manage, coach, and develop the Supplier Quality team by supplier and internal, ensure competency, drive best practice sharing, and regularly review performance to meet objectives.",
+    "Understanding customer requirement and implement customer care processes, analyse survey/complaint data, and drive actions to address dissatisfaction while protecting company interests."
+  ];
+  siemensBullets.forEach(b => addBullet(b, 50));
+  yPos += 4;
+  
+  // Carl Zeiss
+  checkPageBreak(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text('07/2019 -04/2024', 15, yPos);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Supplier Quality Developer in Carl Zeiss AG, Oberkochen', 50, yPos);
+  yPos += 5;
+  
+  const zeissBullets = [
+    "Project management and supplier interface for the technical & critical parts or component.",
+    "Supplier qualification by checking and qualifying QAA (quality assurance agreement), manufacturability and supporting the procurement in quality gates for different commodities",
+    "Conducting supplier audits according to ISO9001, potential analysis according to VDA 6.3, FAI) and carrying out Root cause analyses and defining counter measures",
+    "Benchmarking the commodity supplier in terms of manufacturing performance, cost and different manufacturing process.",
+    "Systematically linking our product development process and supporting the procurement processes for the selection of the best components and suppliers.",
+    "Collaboration with various departments such as designers, procurement and implementation risk plan with different department."
+  ];
+  zeissBullets.forEach(b => addBullet(b, 50));
+  yPos += 4;
+  
+  // Syncreon
+  checkPageBreak(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text('09/2017 -06/2019', 15, yPos);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Quality Analyst/Engineering in Syncreon, Regensburg', 50, yPos);
+  yPos += 5;
+  
+  const syncreonBullets = [
+    "Analysis and planning of customer quality complaints with QM methods (FMEA,8D-Report,5S, 5why) and contact person for the customer in quality projects.",
+    "Service provider for international customers (BMW-China, USA, Brazil) in the field of packaging technology and ensuring the quality of the Automobile parts.",
+    "Support of the responsible departments - defect cause determination, inspection planning, preventive and improvement measures, moderation of quality trainings.",
+    "Internal capacity and transportation cost calculations and analysis of damage and discharge costs, as well as coordination in various logistics projects.",
+    "Programming in Access databases, spreadsheets, evaluations."
+  ];
+  syncreonBullets.forEach(b => addBullet(b, 50));
+  yPos += 4;
+  
+  // Daimler
+  checkPageBreak(15);
+  doc.setFont('helvetica', 'normal');
+  doc.text('10/2015 - 11/2016', 15, yPos);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Dual Studium with Daimler AG, Stuttgart', 50, yPos);
+  yPos += 5;
+  
+  doc.setFont('helvetica', 'bold');
+  doc.text('Master Thesis:', 50, yPos);
+  doc.setFont('helvetica', 'normal');
+  const thesisLines = doc.splitTextToSize('Process stabilization to reduce the scraps and rework by at least 10% using the practical example in the PT/UMU, forging press C75 RT222', 115);
+  doc.text(thesisLines, 78, yPos);
+  yPos += thesisLines.length * 4.5 + 1.5;
+  
+  const daimlerBullets1 = [
+    "Work with 8D report and problem solving methods (Ichikawa, PDCA) in cooperation with the supplier \"Fa.vohtec\".",
+    "Planning and implementation of a new documentation standard for grinders, analysis and optimization of processes with FMEA",
+    "Optimization of internal and external quality performance. (PPM)"
+  ];
+  daimlerBullets1.forEach(b => addBullet(b, 50));
+  
+  checkPageBreak(10);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Internship:', 50, yPos);
+  doc.setFont('helvetica', 'normal');
+  const internshipLines = doc.splitTextToSize('in process improvement and quality optimization of forming technology', 120);
+  doc.text(internshipLines, 72, yPos);
+  yPos += internshipLines.length * 4.5 + 1.5;
+  
+  const daimlerBullets2 = [
+    "Creation of sketch plans, process specific error correction in the turbine housing production process and collaboration with a Six Sigma expert.",
+    "Project to improve buffer belt carriers, defect management and QM inspection plans; VBA programming."
+  ];
+  daimlerBullets2.forEach(b => addBullet(b, 50));
+  yPos += 4;
+  
+  // Deltran
+  checkPageBreak(15);
+  doc.setFont('helvetica', 'normal');
+  doc.text('06/2013 - 03/2014.', 15, yPos);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Process engineering in Deltran Diesel Engineering Limited, Indien', 50, yPos);
+  yPos += 5;
+  addBullet("Project to improve machine lead time with VMC, failure analysis with FMEA and optimization manufacturing systems.", 50);
+  yPos += 4;
+  
+  // Internships
+  checkPageBreak(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text('06/2012 - 08/2012', 15, yPos);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Internship in Deltran Diesel Engineering Limited, Indien', 50, yPos);
+  yPos += 6;
+  
+  checkPageBreak(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text('06/2011 - 08/2011', 15, yPos);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Internship Automotive Axels Limited, Indien', 50, yPos);
+  yPos += 10;
+  
+  // Language skills
+  addSectionTitle('Language skills');
+  doc.setFont('helvetica', 'normal');
+  doc.text('Deutsch:', 15, yPos);
+  doc.text('Fluent -Goethe certificate B1/B2', 50, yPos);
+  yPos += 5;
+  doc.text('English:', 15, yPos);
+  doc.text('Second native language, IELTS Certification', 50, yPos);
+  yPos += 5;
+  doc.text('Further language:', 15, yPos);
+  doc.text('Kannada (Native language), Hindi, Spanisch', 50, yPos);
+  yPos += 8;
+  
+  // EDV-Kenntnisse
+  addSectionTitle('EDV-Kenntnisse');
+  doc.setFont('helvetica', 'normal');
+  doc.text('Very good:', 15, yPos);
+  doc.text('MS Office (Excel, PowerPoint, Word, Access), MS Visio, SAP, Minitab', 50, yPos);
+  yPos += 5;
+  doc.text('Gut:', 15, yPos);
+  doc.text('Catia V5, Marcos, VBA. Program C, Power BI,', 50, yPos);
+  yPos += 8;
+  
+  // Interessen
+  addSectionTitle('Interessen');
+  addBullet("Volunteer with Divya Deepa Charitable Trust (NGO), teaching and supporting financially disadvantaged children in school in Mysore, India", 15);
+  yPos += 8;
+  
+  // Footer
+  checkPageBreak(20);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Nürenberg, 19.11.2025', 15, yPos);
+  yPos += 5;
+  doc.text('Ankith Hegde', 15, yPos);
+  
+  doc.save(`${resumeData.basics.name.replace(/\s+/g, '_')}_Resume.pdf`);
+};
